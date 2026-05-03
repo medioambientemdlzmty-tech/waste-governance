@@ -1289,7 +1289,7 @@ async function cargarDesdeSheets() {
   }
   setStatusBadge('cargando');
   try {
-    const res = await fetch(APPS_SCRIPT_URL + '?action=leer');
+    const res = await fetch(APPS_SCRIPT_URL + '?action=leer&t=' + Date.now());
     const json = await res.json();
     if(json.error) throw new Error(json.error);
     registros = json.datos.map(r => {
