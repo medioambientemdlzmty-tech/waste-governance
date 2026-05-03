@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>Waste Governance · Caseta de Ecología</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<style>
+:root {
+  --verde-900:#0d3320;--verde-800:#1a5c34;--verde-700:#1e7a42;--verde-600:#2d9e5f;--verde-500:#48c275;--verde-100:#d4f0e0;--verde-50:#edf8f2;
+  --tierra-900:#3d2817;--tierra-800:#5e3d22;--tierra-700:#8b5a2b;--tierra-600:#b8783a;--tierra-500:#d4a574;--tierra-400:#e6c5a0;--tierra-100:#f5e6d3;--tierra-50:#faf2e8;
+  --naranja-600:#c47a00;--naranja-500:#e89a1e;--naranja-100:#fef0cc;
+  --rojo-700:#9b2828;--rojo-600:#b83232;--rojo-500:#d94545;--rojo-100:#fde8e8;--rojo-50:#fef5f5;
+  --crema:#fbf6ee;--crema-2:#f5ede0;
+  --ink-1:#1a1a1a;--ink-2:#4a4a4a;--ink-3:#7a7a7a;--ink-4:#a8a8a8;
+  --line:#e8e0d3;--line-2:#d4c8b3;
+  --shadow-sm: 0 1px 2px rgba(61,40,23,0.04), 0 1px 3px rgba(61,40,23,0.06);
+  --shadow-md: 0 2px 4px rgba(61,40,23,0.05), 0 4px 12px rgba(61,40,23,0.08);
+  --shadow-lg: 0 4px 12px rgba(61,40,23,0.06), 0 12px 32px rgba(61,40,23,0.12);
+  --radius-sm:6px;--radius-md:10px;--radius-lg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(180deg,#faf6ed 0%,#f5ede0 100%);color:var(--ink-1);min-height:100vh;-webkit-font-smoothing:antialiased;font-feature-settings:'cv11','ss01';font-size:13px;min-width:1280px}
+.app{max-width:1320px;margin:0 auto;padding:14px 18px 24px}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,var(--verde-800) 0%,var(--verde-900) 100%);border-radius:var(--radius-lg);padding:14px 22px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:var(--shadow-md);display:flex;justify-content:space-between;align-items:center;gap:20px}
+.header::before{content:'';position:absolute;top:-50%;right:-5%;width:300px;height:300px;background:radial-gradient(circle,rgba(212,165,116,0.15) 0%,transparent 70%);border-radius:50%}
+.brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.brand-logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--verde-600),var(--verde-500));display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(45,158,95,0.3)}
+.brand-logo svg{width:22px;height:22px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand-text h1{color:white;font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.1}
+.brand-text p{color:rgba(255,255,255,0.65);font-size:12px;font-weight:500;margin-top:2px}
+.header-center{position:relative;z-index:1;display:flex;align-items:center;gap:6px}
+.tab{padding:8px 16px;border:none;background:transparent;font-size:13px;font-weight:600;color:rgba(255,255,255,0.6);border-radius:8px;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:6px}
+.tab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.tab:hover{color:white;background:rgba(255,255,255,0.08)}
+.tab.active{background:rgba(255,255,255,0.15);color:white;backdrop-filter:blur(10px)}
+.header-actions{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.date-pill{background:rgba(255,255,255,0.12);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.18);color:white;font-size:12px;font-weight:500;padding:7px 14px;border-radius:20px}
+.date-pill .day{font-weight:700}
+.btn-export{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);color:white;font-size:12px;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+.btn-export:hover{background:rgba(255,255,255,0.18)}
+.btn-export svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.view{display:none;animation:fadeIn .25s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:white;border-radius:var(--radius-md);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-head{padding:11px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--crema);gap:10px}
+.card-head h3{font-size:12px;font-weight:700;color:var(--ink-1);text-transform:uppercase;letter-spacing:0.06em}
+.card-head .sub{font-size:11px;color:var(--ink-3);margin-top:1px;font-weight:500;text-transform:none;letter-spacing:0}
+.card-head-actions{display:flex;gap:4px}
+.toggle-btn{padding:4px 10px;font-size:10px;font-weight:700;font-family:inherit;border:1px solid var(--line);background:white;color:var(--ink-3);border-radius:5px;cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:0.05em}
+.toggle-btn:hover{border-color:var(--verde-600);color:var(--verde-700)}
+.toggle-btn.active{background:var(--verde-700);border-color:var(--verde-700);color:white}
+
+/* DASHBOARD GRID */
+.dash-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+
+/* CONTROL BAR — collapsible */
+.control-bar{grid-column:span 12;background:white;border-radius:var(--radius-md);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden}
+.control-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px}
+.control-row.advanced{border-top:1px solid var(--line);background:var(--crema);display:none}
+.control-row.advanced.open{display:flex}
+.filter-group{display:flex;flex-direction:column;gap:3px}
+.filter-group label{font-size:9px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.08em}
+.filter-group select,.filter-group input{padding:6px 10px;font-size:12px;font-weight:500;border:1px solid var(--line);border-radius:6px;background:var(--crema);color:var(--ink-1);font-family:inherit;min-width:120px}
+.filter-group.advanced select,.filter-group.advanced input{background:white}
+.filter-group select:focus,.filter-group input:focus{outline:none;border-color:var(--verde-600);background:white;box-shadow:0 0 0 2px rgba(45,158,95,0.15)}
+.filter-divider{width:1px;height:32px;background:var(--line);margin:0 4px}
+.compare-toggle{display:flex;gap:0;background:var(--crema);border:1px solid var(--line);border-radius:6px;padding:2px}
+.compare-toggle button{padding:5px 12px;font-size:11px;font-weight:700;font-family:inherit;border:none;background:transparent;color:var(--ink-3);border-radius:4px;cursor:pointer;text-transform:uppercase;letter-spacing:0.05em;transition:all .15s}
+.compare-toggle button.active{background:white;color:var(--verde-700);box-shadow:var(--shadow-sm)}
+.btn-filter{padding:7px 12px;font-size:11px;font-weight:700;font-family:inherit;border:1px solid var(--line);background:white;color:var(--ink-2);border-radius:6px;cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:0.05em;align-self:flex-end}
+.btn-filter:hover{border-color:var(--verde-600);color:var(--verde-700)}
+.btn-filter.primary{background:var(--verde-700);border-color:var(--verde-700);color:white}
+.btn-filter.primary:hover{background:var(--verde-800)}
+.btn-toggle-adv{padding:7px 12px;font-size:11px;font-weight:700;font-family:inherit;border:1px solid var(--line);background:white;color:var(--ink-2);border-radius:6px;cursor:pointer;transition:all .15s;align-self:flex-end;display:inline-flex;align-items:center;gap:4px}
+.btn-toggle-adv svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;transition:transform .2s}
+.btn-toggle-adv.open svg{transform:rotate(180deg)}
+.btn-toggle-adv:hover{border-color:var(--verde-600);color:var(--verde-700)}
+.adv-count{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 5px;background:var(--verde-700);color:white;font-size:10px;font-weight:800;border-radius:8px;margin-left:2px}
+.filter-actions{margin-left:auto;display:flex;gap:6px;align-items:flex-end}
+
+/* ACTIVE FILTER CHIPS */
+.chips-row{grid-column:span 12;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 4px;min-height:0}
+.chips-row.active{padding:0 4px 4px}
+.chips-label{font-size:10px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.08em}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 4px 5px 10px;background:white;border:1px solid var(--line-2);border-radius:16px;font-size:11px;font-weight:600;color:var(--ink-2);box-shadow:var(--shadow-sm)}
+.chip .key{color:var(--ink-3);font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:0.05em}
+.chip .x{width:18px;height:18px;border-radius:50%;background:var(--crema-2);color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;font-weight:700;transition:all .15s}
+.chip .x:hover{background:var(--rojo-100);color:var(--rojo-600)}
+.chips-clear{font-size:10px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.05em;cursor:pointer;padding:4px 8px;border-radius:6px;border:none;background:transparent;font-family:inherit}
+.chips-clear:hover{color:var(--rojo-600);background:var(--rojo-50)}
+
+/* HERO KPIs (the 2 stars) */
+.hero-row{grid-column:span 12;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero-kpi{background:white;border-radius:var(--radius-md);padding:20px 22px;border:1px solid var(--line);box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:all .2s}
+.hero-kpi:hover{box-shadow:var(--shadow-md)}
+.hero-kpi.featured{background:linear-gradient(135deg,var(--verde-700) 0%,var(--verde-800) 100%);border-color:transparent;color:white}
+.hero-kpi.featured::before{content:'';position:absolute;top:-30%;right:-10%;width:200px;height:200px;background:radial-gradient(circle,rgba(212,165,116,0.18) 0%,transparent 70%);border-radius:50%}
+.hero-kpi.dark{background:linear-gradient(135deg,var(--tierra-600) 0%,var(--tierra-800) 100%);border-color:transparent;color:white}
+.hero-kpi.dark::before{content:'';position:absolute;top:-30%;right:-10%;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,0.1) 0%,transparent 70%);border-radius:50%}
+.hero-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;position:relative}
+.hero-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.15)}
+.hero-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;color:white}
+.hero-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.1em;flex:1}
+.hero-value{font-size:42px;font-weight:800;letter-spacing:-0.03em;line-height:1;color:white;font-family:'Plus Jakarta Sans';position:relative}
+.hero-value .unit{font-size:16px;color:rgba(255,255,255,0.6);font-weight:600;margin-left:4px}
+.hero-meta{display:flex;align-items:center;gap:10px;margin-top:14px;position:relative;flex-wrap:wrap}
+.hero-trend{font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,0.15)}
+.hero-trend svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:3}
+.hero-trend.up{color:#ffb4b4}
+.hero-trend.down{color:#a0e8c0}
+.hero-meta-text{font-size:11px;color:rgba(255,255,255,0.7);font-weight:500}
+.hero-divider{height:1px;background:rgba(255,255,255,0.15);margin:14px 0 10px;position:relative}
+.hero-sub{font-size:11px;color:rgba(255,255,255,0.7);font-weight:500;position:relative;display:flex;justify-content:space-between;align-items:center}
+.hero-sub strong{color:white;font-weight:700;font-family:'JetBrains Mono'}
+
+/* SECONDARY KPIs */
+.kpi-row{grid-column:span 12;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kpi-card{background:white;border-radius:var(--radius-md);padding:14px 18px;border:1px solid var(--line);box-shadow:var(--shadow-sm);position:relative;transition:all .2s;display:flex;align-items:center;gap:14px}
+.kpi-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:var(--radius-md) 0 0 var(--radius-md)}
+.kpi-card.k3::before{background:var(--naranja-500)}
+.kpi-card.k4::before{background:var(--verde-500)}
+.kpi-icon-sm{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kpi-icon-sm svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.kpi-card.k3 .kpi-icon-sm{background:var(--naranja-100);color:var(--naranja-600)}
+.kpi-card.k4 .kpi-icon-sm{background:var(--verde-50);color:var(--verde-600)}
+.kpi-content{flex:1;min-width:0}
+.kpi-label{font-size:10px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:3px}
+.kpi-value{font-size:24px;font-weight:800;letter-spacing:-0.03em;line-height:1.05;color:var(--ink-1);font-family:'Plus Jakarta Sans'}
+.kpi-value .unit{font-size:13px;color:var(--ink-3);font-weight:600;margin-left:3px}
+.kpi-card.k4 .kpi-value{color:var(--verde-700);font-size:18px}
+.kpi-meta{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.kpi-trend{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;display:inline-flex;align-items:center;gap:2px}
+.kpi-trend svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:3}
+.kpi-trend.up{background:var(--rojo-100);color:var(--rojo-600)}
+.kpi-trend.down{background:var(--verde-50);color:var(--verde-700)}
+.kpi-meta-text{font-size:10px;color:var(--ink-3);font-weight:500}
+.kpi-sub{font-size:10px;color:var(--ink-3);font-weight:500;margin-top:3px}
+.kpi-sub .num{font-family:'JetBrains Mono';font-weight:700;color:var(--ink-1)}
+
+/* CHART CARDS */
+.chart-card{background:white;border-radius:var(--radius-md);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column}
+.chart-body{padding:14px 16px 18px;position:relative;flex:1}
+.legend{display:flex;gap:10px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--ink-2);font-weight:600}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* LAYOUT */
+.lineas-card{grid-column:span 8}
+.tipos-card{grid-column:span 4}
+.tendencia-card{grid-column:span 6}
+.top3-card{grid-column:span 3}
+.tabla-card{grid-column:span 3}
+.heatmap-card{grid-column:span 12}
+
+/* RANKING — compact, dense rows */
+.rank-list{display:flex;flex-direction:column;gap:2px;padding:8px 12px;max-height:340px;overflow-y:auto}
+.rank-item{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;border-radius:5px;padding:5px 8px;transition:background .15s}
+.rank-item:hover{background:var(--crema)}
+.rank-item.top{background:linear-gradient(90deg,var(--tierra-50),transparent);border-left:2px solid var(--tierra-500);padding-left:6px}
+.rank-rank{width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;font-family:'Plus Jakarta Sans';background:var(--crema-2);color:var(--ink-3)}
+.rank-rank.r1{background:linear-gradient(135deg,#d4a574,#b8783a);color:white;box-shadow:0 1px 4px rgba(184,120,58,0.3)}
+.rank-rank.r2{background:linear-gradient(135deg,#c0c0c8,#909098);color:white}
+.rank-rank.r3{background:linear-gradient(135deg,#cd9a6a,#a87545);color:white}
+.rank-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.rank-name{font-size:11px;font-weight:700;color:var(--ink-1)}
+.rank-bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:2px}
+.rank-bar-fill{height:100%;background:linear-gradient(90deg,var(--verde-500),var(--verde-700));border-radius:2px;transition:width .6s ease}
+.rank-item.top .rank-bar-fill{background:linear-gradient(90deg,#d4a574,#b8783a)}
+.rank-value{font-size:11px;font-weight:800;color:var(--ink-1);font-family:'JetBrains Mono';letter-spacing:-0.02em;white-space:nowrap}
+.rank-value .unit{font-size:9px;color:var(--ink-3);font-weight:500;margin-left:1px;font-family:'Plus Jakarta Sans'}
+
+/* HEATMAP — clickable */
+.heatmap-wrap{padding:12px 14px 14px}
+.heatmap-grid{display:grid;gap:3px;grid-template-columns:60px repeat(9,1fr)}
+.hm-corner{}
+.hm-col-label{font-size:10px;font-weight:700;color:var(--ink-3);text-align:center;padding:3px 0;text-transform:uppercase;letter-spacing:0.05em}
+.hm-row-label{font-size:10px;font-weight:600;color:var(--ink-2);padding:5px 6px 5px 0;text-align:right}
+.hm-cell{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;font-family:'JetBrains Mono';transition:all .15s;cursor:pointer;position:relative}
+.hm-cell:hover{transform:scale(1.12);z-index:2;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.hm-cell.empty{background:var(--crema);color:transparent;cursor:default}
+.hm-cell.empty:hover{transform:none;box-shadow:none}
+.hm-legend{display:flex;align-items:center;gap:8px;margin-top:10px;justify-content:flex-end;font-size:10px;color:var(--ink-3);font-weight:500}
+.hm-scale{display:flex;gap:2px}
+.hm-scale span{width:16px;height:12px;border-radius:2px}
+.hm-tip{font-size:10px;color:var(--ink-3);font-weight:500;font-style:italic}
+
+/* TABLA — better breathing room with mini bars */
+.tabla-resumen{padding:0;flex:1;overflow:auto;max-height:340px}
+.tabla-resumen table{width:100%;border-collapse:collapse}
+.tabla-resumen th{text-align:left;padding:8px 12px;background:var(--crema);color:var(--ink-3);font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:0.05em;border-bottom:1px solid var(--line);position:sticky;top:0}
+.tabla-resumen th.num,.tabla-resumen td.num{text-align:right;font-family:'JetBrains Mono'}
+.tabla-resumen th.bar-col,.tabla-resumen td.bar-col{width:64px;padding-left:8px;padding-right:12px}
+.tabla-resumen td{padding:9px 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--ink-1);font-weight:500;vertical-align:middle}
+.tabla-resumen tr:last-child td{border-bottom:none}
+.tabla-resumen tr:hover td{background:var(--crema)}
+.tabla-resumen td.num{font-weight:700;font-size:12px}
+.cat-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.minibar-wrap{display:flex;align-items:center;gap:6px}
+.minibar{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden;position:relative;min-width:32px}
+.minibar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+.minibar-fill.up{background:linear-gradient(90deg,#fde8e8,var(--rojo-500))}
+.minibar-fill.down{background:linear-gradient(90deg,#d4f0e0,var(--verde-600))}
+.minibar-fill.flat{background:var(--line-2)}
+.minibar-pct{font-size:10px;font-weight:700;font-family:'JetBrains Mono';white-space:nowrap;min-width:36px;text-align:right}
+.minibar-pct.up{color:var(--rojo-600)}
+.minibar-pct.down{color:var(--verde-700)}
+.minibar-pct.flat,.minibar-pct.none{color:var(--ink-3)}
+
+/* CAPTURA */
+.captura-grid{display:grid;grid-template-columns:1fr 340px;gap:14px}
+.meta-form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:14px 16px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:0.05em}
+.field input,.field select{width:100%;padding:8px 12px;font-size:13px;font-family:inherit;border:1px solid var(--line);border-radius:6px;background:var(--crema);color:var(--ink-1);font-weight:500;transition:all .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--verde-600);background:white;box-shadow:0 0 0 2px rgba(45,158,95,0.15)}
+.residuos-list{padding:10px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.res-row{display:grid;grid-template-columns:1fr 110px 80px;align-items:center;gap:12px;background:var(--crema);border:1px solid var(--line);border-radius:8px;padding:9px 14px;transition:all .2s}
+.res-row:hover{border-color:var(--line-2);background:var(--crema-2)}
+.res-row.has-prueba{background:linear-gradient(90deg,var(--tierra-50) 0%,var(--naranja-100) 100%);border-color:var(--naranja-500);box-shadow:inset 3px 0 0 var(--naranja-500)}
+.res-info{display:flex;flex-direction:column;gap:1px}
+.res-label{font-size:13px;font-weight:600;color:var(--ink-1);letter-spacing:-0.01em}
+.res-sub{font-size:10px;color:var(--ink-3);font-weight:500}
+.res-input-wrap{position:relative}
+.res-input{width:100%;padding:7px 32px 7px 12px;font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace;border:1px solid var(--line);border-radius:6px;text-align:right;background:white;color:var(--ink-1)}
+.res-input:focus{outline:none;border-color:var(--verde-600);box-shadow:0 0 0 2px rgba(45,158,95,0.15)}
+.res-unit{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:600;color:var(--ink-4);pointer-events:none}
+.btn-prueba{border:1px solid var(--line);background:white;color:var(--ink-3);font-size:10px;font-weight:700;padding:6px 10px;border-radius:16px;cursor:pointer;transition:all .15s;font-family:inherit;text-transform:uppercase;letter-spacing:0.05em}
+.btn-prueba:hover{border-color:var(--tierra-600);color:var(--tierra-700)}
+.btn-prueba.active{background:var(--naranja-500);border-color:var(--naranja-500);color:white;box-shadow:0 2px 6px rgba(232,154,30,0.3)}
+.btn-prueba.empty{visibility:hidden}
+.summary-card{background:linear-gradient(135deg,var(--verde-800) 0%,var(--verde-900) 100%);border-radius:var(--radius-md);padding:18px;color:white;position:relative;overflow:hidden;box-shadow:var(--shadow-md)}
+.summary-card::before{content:'';position:absolute;top:-30%;right:-30%;width:160px;height:160px;background:radial-gradient(circle,rgba(212,165,116,0.2) 0%,transparent 70%)}
+.summary-head{font-size:10px;font-weight:700;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;position:relative}
+.summary-total{font-size:38px;font-weight:800;letter-spacing:-0.03em;line-height:1;position:relative}
+.summary-total .unit{font-size:16px;font-weight:600;color:rgba(255,255,255,0.6);margin-left:5px}
+.summary-divider{height:1px;background:rgba(255,255,255,0.15);margin:14px 0;position:relative}
+.summary-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px;position:relative}
+.summary-row .key{color:rgba(255,255,255,0.7);font-weight:500}
+.summary-row .val{font-weight:700;font-family:'JetBrains Mono',monospace;font-size:13px}
+.summary-prueba .val{color:var(--tierra-400)}
+.btn-row{display:flex;gap:8px;margin-top:14px;position:relative}
+.btn{flex:1;padding:11px 14px;font-size:12px;font-weight:700;border:none;border-radius:6px;cursor:pointer;font-family:inherit;transition:all .15s;text-transform:uppercase;letter-spacing:0.05em;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+.btn-primary{background:white;color:var(--verde-900)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,0.15)}
+.btn-secondary{background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.2)}
+.btn-secondary:hover{background:rgba(255,255,255,0.2)}
+
+/* HISTORIAL */
+.hist-card{background:white;border-radius:var(--radius-md);border:1px solid var(--line);box-shadow:var(--shadow-sm);overflow:hidden}
+.hist-card table{width:100%;border-collapse:collapse}
+.hist-card th{text-align:left;padding:10px 16px;background:var(--crema);color:var(--ink-3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.05em}
+.hist-card td{padding:10px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-1)}
+.hist-card tr:hover td{background:var(--crema)}
+.badge{display:inline-block;font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.05em}
+.badge-normal{background:var(--verde-50);color:var(--verde-800)}
+.badge-prueba{background:var(--naranja-100);color:var(--tierra-800)}
+.badge-linea{background:var(--crema-2);color:var(--tierra-800);font-family:'JetBrains Mono'}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:32px 20px;color:var(--ink-3);font-size:13px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty-icon{width:36px;height:36px;border-radius:50%;background:var(--crema-2);color:var(--ink-4);display:flex;align-items:center;justify-content:center}
+.empty-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.empty-msg{font-weight:600;color:var(--ink-2)}
+.empty-sub{font-size:11px;color:var(--ink-3);font-weight:500}
+.empty-btn{margin-top:4px;padding:6px 14px;font-size:11px;font-weight:700;font-family:inherit;border:1px solid var(--line);background:white;color:var(--verde-700);border-radius:6px;cursor:pointer;transition:all .15s;text-transform:uppercase;letter-spacing:0.05em}
+.empty-btn:hover{background:var(--verde-50);border-color:var(--verde-600)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--verde-900);color:white;padding:11px 20px;border-radius:24px;font-size:12px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast svg{width:14px;height:14px;stroke:#a0e8c0;fill:none;stroke-width:2.5;stroke-linecap:round}
+
+/* PRINT */
+@media print {
+  body{background:white;font-size:11px}
+  .header,.tab,.btn-export,.control-bar,.chips-row{display:none !important}
+  .app{padding:0;max-width:100%}
+  .card,.chart-card,.hero-kpi,.kpi-card{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-logo"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v6c0 5-4 8-9 9-5-1-9-4-9-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div class="brand-text">
+        <h1>Waste Governance</h1>
+        <p>Caseta de Ecología · Planta Galletas Monterrey</p>
+      </div>
+    </div>
+    <div class="header-center">
+      <button class="tab active" onclick="switchTab('dashboard',this)"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z"/></svg>Dashboard</button>
+      <button class="tab" onclick="switchTab('captura',this)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Captura</button>
+      <button class="tab" onclick="switchTab('historial',this)"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>Historial</button>
+    </div>
+    <div class="header-actions">
+      <button class="btn-export" onclick="window.print()"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>Exportar</button>
+      <div class="date-pill"><span class="day" id="dia-hoy">Vie</span> · <span id="fecha-hoy">01 may 2026</span></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="view-dashboard" class="view active">
+    <div class="dash-grid">
+
+      <!-- CONTROL BAR (collapsible) -->
+      <div class="control-bar">
+        <div class="control-row">
+          <div class="filter-group"><label>Período comparativo</label>
+            <div class="compare-toggle">
+              <button class="active" data-period="WoW" onclick="setPeriod('WoW')">WoW</button>
+              <button data-period="MoM" onclick="setPeriod('MoM')">MoM</button>
+              <button data-period="YoY" onclick="setPeriod('YoY')">YoY</button>
+            </div>
+          </div>
+          <div class="filter-divider"></div>
+          <div class="filter-group"><label>Línea</label>
+            <select id="f-linea">
+              <option value="">Todas</option>
+              <option>Línea 1</option><option>Línea 2</option><option>Línea 3</option>
+              <option>Línea 5</option><option>Línea 6</option><option>Línea 7</option>
+              <option>Línea 8</option><option>Línea 9</option><option>Línea 11</option>
+            </select>
+          </div>
+          <div class="filter-group"><label>Semana del año</label>
+            <select id="f-week"><option value="">Todas</option></select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn-toggle-adv" id="btn-adv" onclick="toggleAdvanced()">Más filtros<span class="adv-count" id="adv-count" style="display:none">0</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn-filter" onclick="resetFilters()">Limpiar</button>
+            <button class="btn-filter primary" onclick="aplicarFiltros()">Aplicar</button>
+          </div>
+        </div>
+        <div class="control-row advanced" id="adv-row">
+          <div class="filter-group advanced"><label>Desde</label><input type="date" id="f-desde"/></div>
+          <div class="filter-group advanced"><label>Hasta</label><input type="date" id="f-hasta"/></div>
+          <div class="filter-divider"></div>
+          <div class="filter-group advanced"><label>Turno</label>
+            <select id="f-turno"><option value="">Todos</option><option>Turno 1</option><option>Turno 2</option><option>Turno 3</option></select>
+          </div>
+          <div class="filter-group advanced"><label>Grupo</label>
+            <select id="f-grupo"><option value="">Todos</option><option>A</option><option>B</option><option>C</option></select>
+          </div>
+          <div class="filter-group advanced"><label>Tipo Residuo</label><select id="f-tipo"><option value="">Todos</option></select></div>
+        </div>
+      </div>
+
+      <!-- ACTIVE FILTERS CHIPS -->
+      <div class="chips-row" id="chips-row"></div>
+
+      <!-- HERO KPIs (the 2 stars) -->
+      <div class="hero-row">
+        <div class="hero-kpi featured">
+          <div class="hero-top">
+            <div class="hero-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></div>
+            <div class="hero-label">YTD Food Waste · Total Planta</div>
+          </div>
+          <div class="hero-value"><span id="k-foodytd">0</span><span class="unit">kg</span></div>
+          <div class="hero-meta">
+            <span class="hero-trend up" id="k-foodytd-tr-wrap"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M12 5v14"/></svg> <span id="k-foodytd-tr">+0%</span></span>
+            <span class="hero-meta-text">vs YTD año anterior</span>
+          </div>
+          <div class="hero-divider"></div>
+          <div class="hero-sub">
+            <span>Galleta + Materia Prima + Pouches/Slugs</span>
+            <strong><span id="k-foodprev">0</span> kg</strong>
+          </div>
+        </div>
+
+        <div class="hero-kpi dark">
+          <div class="hero-top">
+            <div class="hero-icon"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3v6c0 5-4 8-9 9-5-1-9-4-9-9V6z"/></svg></div>
+            <div class="hero-label">YTD Total Waste · Total Planta</div>
+          </div>
+          <div class="hero-value"><span id="k-totalytd">0</span><span class="unit">kg</span></div>
+          <div class="hero-meta">
+            <span class="hero-trend up" id="k-totalytd-tr-wrap"><svg viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M12 5v14"/></svg> <span id="k-totalytd-tr">+0%</span></span>
+            <span class="hero-meta-text">vs YTD año anterior</span>
+          </div>
+          <div class="hero-divider"></div>
+          <div class="hero-sub">
+            <span>Food Waste representa</span>
+            <strong><span id="k-foodpct">0</span>%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECONDARY KPIs -->
+      <div class="kpi-row">
+        <div class="kpi-card k3">
+          <div class="kpi-icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg></div>
+          <div class="kpi-content">
+            <div class="kpi-label">% Waste de Prueba YTD</div>
+            <div class="kpi-value"><span id="k-pruebapct">0</span><span class="unit">%</span></div>
+            <div class="kpi-sub"><span class="num" id="k-pruebakg">0</span> kg de prueba · vs <span class="num" id="k-pruebanormal">0</span> kg normal</div>
+          </div>
+        </div>
+        <div class="kpi-card k4">
+          <div class="kpi-icon-sm"><svg viewBox="0 0 24 24"><path d="M5 12l7 7 7-7M12 19V5"/></svg></div>
+          <div class="kpi-content">
+            <div class="kpi-label">Mejor reducción <span id="k-redper">WoW</span></div>
+            <div class="kpi-value" id="k-bestline">—</div>
+            <div class="kpi-meta">
+              <span class="kpi-trend down"><svg viewBox="0 0 24 24"><path d="M19 12l-7 7-7-7M12 19V5"/></svg> <span id="k-bestpct">0%</span></span>
+              <span class="kpi-meta-text" id="k-bestcontext">vs período anterior</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LÍNEAS + TIPOS -->
+      <div class="chart-card lineas-card">
+        <div class="card-head">
+          <div><h3>Waste por línea de producción</h3><p class="sub">Con comparativo <span id="periodo-label">WoW</span></p></div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#1e7a42"></span>Normal</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#e89a1e"></span>Prueba</span>
+          </div>
+        </div>
+        <div class="chart-body" style="height:340px;padding-top:24px"><canvas id="ch-lineas" role="img" aria-label="Waste por línea"></canvas></div>
+      </div>
+
+      <div class="chart-card tipos-card">
+        <div class="card-head"><div><h3>Distribución por tipo</h3><p class="sub">% por categoría</p></div></div>
+        <div class="chart-body" style="height:340px"><canvas id="ch-tipos" role="img" aria-label="Distribución por tipo"></canvas></div>
+      </div>
+
+      <!-- TENDENCIA + RANKING + TABLA -->
+      <div class="chart-card tendencia-card">
+        <div class="card-head">
+          <div><h3>Tendencia diaria</h3><p class="sub">Período seleccionado</p></div>
+          <div class="legend">
+            <span class="leg-item"><span class="leg-dot" style="background:#1e7a42"></span>Normal</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#c47a00"></span>Prueba</span>
+          </div>
+        </div>
+        <div class="chart-body" style="height:280px"><canvas id="ch-tendencia" role="img" aria-label="Tendencia diaria"></canvas></div>
+      </div>
+
+      <div class="chart-card top3-card">
+        <div class="card-head"><div><h3>Ranking por línea</h3><p class="sub">Más waste</p></div></div>
+        <div class="rank-list" id="rank-list"></div>
+      </div>
+
+      <div class="chart-card tabla-card">
+        <div class="card-head"><div><h3>Resumen por tipo</h3><p class="sub">Kg, % y vs período</p></div></div>
+        <div class="tabla-resumen">
+          <table>
+            <thead><tr><th>Categoría</th><th class="num">Kg</th><th class="num">%</th></tr></thead>
+            <tbody id="tabla-tipos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div class="chart-card heatmap-card">
+        <div class="card-head">
+          <div>
+            <h3>Mapa de calor — Kg diarios por línea (últimos 7 días)</h3>
+            <p class="sub">Click en una celda para drill-down · Intensidad = volumen</p>
+          </div>
+          <div class="card-head-actions">
+            <button class="toggle-btn active" id="hm-total" onclick="setHeatmapView('total')">Total Waste</button>
+            <button class="toggle-btn" id="hm-food" onclick="setHeatmapView('food')">Food Waste</button>
+          </div>
+        </div>
+        <div class="heatmap-wrap" id="heatmap-wrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPTURA -->
+  <div id="view-captura" class="view">
+    <div class="captura-grid">
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-head"><div><h3>Información del registro</h3><p class="sub">Datos generales del turno</p></div></div>
+          <div class="meta-form">
+            <div class="field"><label>Fecha</label><input type="date" id="inp-fecha"/></div>
+            <div class="field"><label>Turno</label>
+              <select id="inp-turno"><option value="">Seleccionar...</option><option>Turno 1</option><option>Turno 2</option><option>Turno 3</option></select>
+            </div>
+            <div class="field"><label>Grupo</label>
+              <select id="inp-grupo"><option value="">Seleccionar...</option><option>A</option><option>B</option><option>C</option></select>
+            </div>
+            <div class="field"><label>Línea</label>
+              <select id="inp-linea"><option value="">Seleccionar...</option>
+                <option>Línea 1</option><option>Línea 2</option><option>Línea 3</option>
+                <option>Línea 5</option><option>Línea 6</option><option>Línea 7</option>
+                <option>Línea 8</option><option>Línea 9</option><option>Línea 11</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><h3>Kg por tipo de residuo</h3><p class="sub">Marca con "Prueba" cuando corresponda</p></div></div>
+          <div class="residuos-list" id="res-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="summary-card">
+          <div class="summary-head">Total acumulado</div>
+          <div class="summary-total"><span id="total-kg">0</span><span class="unit">kg</span></div>
+          <div class="summary-divider"></div>
+          <div class="summary-row"><span class="key">Residuos normales</span><span class="val"><span id="total-normal">0</span> kg</span></div>
+          <div class="summary-row summary-prueba"><span class="key">De prueba</span><span class="val"><span id="total-prueba">0</span> kg</span></div>
+          <div class="summary-row"><span class="key">Categorías marcadas</span><span class="val" id="total-cats">0 / 9</span></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="guardar()"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Guardar</button>
+            <button class="btn btn-secondary" onclick="limpiar()">Limpiar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div id="view-historial" class="view">
+    <div class="control-bar" style="margin-bottom:12px">
+      <div class="control-row">
+        <div class="filter-group"><label>Línea</label>
+          <select id="h-linea" onchange="renderHist()"><option value="">Todas</option>
+            <option>Línea 1</option><option>Línea 2</option><option>Línea 3</option>
+            <option>Línea 5</option><option>Línea 6</option><option>Línea 7</option>
+            <option>Línea 8</option><option>Línea 9</option><option>Línea 11</option>
+          </select>
+        </div>
+        <div class="filter-group"><label>Turno</label>
+          <select id="h-turno" onchange="renderHist()"><option value="">Todos</option><option>Turno 1</option><option>Turno 2</option><option>Turno 3</option></select>
+        </div>
+        <div class="filter-group"><label>Grupo</label>
+          <select id="h-grupo" onchange="renderHist()"><option value="">Todos</option><option>A</option><option>B</option><option>C</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="hist-card">
+      <table><thead><tr><th>Fecha</th><th>Línea</th><th>Turno</th><th>Grupo</th><th>Total kg</th><th>Tipo</th></tr></thead>
+        <tbody id="hist-body"><tr><td colspan="6" class="empty">Sin registros</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+  <span id="toast-msg">Guardado</span>
+</div>
+
+<script>
+const CATS = [
+  {id:'galleta',  label:'Residuo de Galleta',  sub:'Merma de producto',                color:'#1e7a42', prueba:true,  food:true},
+  {id:'materia',  label:'Materia Prima',        sub:'Harina, masa, etc.',               color:'#48c275', prueba:true,  food:true},
+  {id:'carton',   label:'Cartón y Papel',       sub:'',                                  color:'#a0ddb8', prueba:false, food:false},
+  {id:'plastico', label:'Plástico',             sub:'',                                  color:'#d4a574', prueba:false, food:false},
+  {id:'bobina',   label:'Bobina',               sub:'Empaque en rollo',                 color:'#b8783a', prueba:true,  food:false},
+  {id:'pouches',  label:'Pouches / Slugs',      sub:'',                                  color:'#e89a1e', prueba:true,  food:true},
+  {id:'metal',    label:'Metal',                sub:'Tambos, pedacería, activos fijos',  color:'#5e3d22', prueba:false, food:false},
+  {id:'otros',    label:'Otros',                sub:'Basura general, plástico manchado', color:'#7a7a7a', prueba:false, food:false},
+  {id:'producto', label:'Producto Terminado',   sub:'Pruebas, QN, almacén',              color:'#b83232', prueba:true,  food:false},
+];
+const FOOD_IDS = CATS.filter(c=>c.food).map(c=>c.id);
+const LINEAS = ['Línea 1','Línea 2','Línea 3','Línea 5','Línea 6','Línea 7','Línea 8','Línea 9','Línea 11'];
+let registros = [];
+let pruebaFlags = {};
+let charts = {};
+let currentPeriod = 'WoW';
+let heatmapView = 'total';
+
+function getWeekNumber(date) {
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+}
+function getWeekRange(year, week) {
+  const simple = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7));
+  const dow = simple.getUTCDay();
+  const ISOweekStart = simple;
+  if (dow <= 4) ISOweekStart.setUTCDate(simple.getUTCDate() - simple.getUTCDay() + 1);
+  else ISOweekStart.setUTCDate(simple.getUTCDate() + 8 - simple.getUTCDay());
+  const ISOweekEnd = new Date(ISOweekStart);
+  ISOweekEnd.setUTCDate(ISOweekStart.getUTCDate() + 6);
+  return [toISO(ISOweekStart), toISO(ISOweekEnd)];
+}
+function toISO(d) { return d.toISOString().split('T')[0]; }
+
+function init() {
+  const hoy = new Date();
+  const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  document.getElementById('dia-hoy').textContent = dias[hoy.getDay()];
+  document.getElementById('fecha-hoy').textContent = hoy.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('inp-fecha').value = toISO(hoy);
+
+  const hace30 = new Date(hoy); hace30.setDate(hace30.getDate()-30);
+  document.getElementById('f-desde').value = toISO(hace30);
+  document.getElementById('f-hasta').value = toISO(hoy);
+
+  const currentWeek = getWeekNumber(hoy);
+  const fWeek = document.getElementById('f-week');
+  for(let w=1; w<=53; w++) {
+    const opt = document.createElement('option');
+    opt.value = w;
+    opt.textContent = `Week ${w}` + (w === currentWeek ? ' (actual)' : '');
+    fWeek.appendChild(opt);
+  }
+  fWeek.addEventListener('change', () => {
+    const w = fWeek.value;
+    if(w) {
+      const [start, end] = getWeekRange(hoy.getFullYear(), parseInt(w));
+      document.getElementById('f-desde').value = start;
+      document.getElementById('f-hasta').value = end;
+    }
+    aplicarFiltros();
+  });
+
+  ['f-desde','f-hasta','f-linea','f-turno','f-grupo','f-tipo'].forEach(id => {
+    document.getElementById(id).addEventListener('change', () => {
+      if(id === 'f-desde' || id === 'f-hasta') document.getElementById('f-week').value = '';
+      aplicarFiltros();
+    });
+  });
+
+  const list = document.getElementById('res-list');
+  CATS.forEach(cat => {
+    pruebaFlags[cat.id] = false;
+    const row = document.createElement('div');
+    row.className = 'res-row';
+    row.id = 'row-'+cat.id;
+    row.innerHTML = `
+      <div class="res-info">
+        <span class="res-label">${cat.label}</span>
+        ${cat.sub ? `<span class="res-sub">${cat.sub}</span>` : ''}
+      </div>
+      <div class="res-input-wrap">
+        <input class="res-input" type="number" min="0" step="0.1" value="0" id="r-${cat.id}" oninput="recalc()"/>
+        <span class="res-unit">kg</span>
+      </div>
+      <button class="btn-prueba ${cat.prueba?'':'empty'}" id="tag-${cat.id}" onclick="togglePrueba('${cat.id}')">${cat.prueba?'Prueba':''}</button>
+    `;
+    list.appendChild(row);
+  });
+
+  const fTipo = document.getElementById('f-tipo');
+  CATS.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.label;
+    fTipo.appendChild(opt);
+  });
+
+  recalc();
+  aplicarFiltros();
+}
+
+function toggleAdvanced() {
+  const row = document.getElementById('adv-row');
+  const btn = document.getElementById('btn-adv');
+  row.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function togglePrueba(id) {
+  pruebaFlags[id] = !pruebaFlags[id];
+  document.getElementById('tag-'+id).classList.toggle('active', pruebaFlags[id]);
+  document.getElementById('row-'+id).classList.toggle('has-prueba', pruebaFlags[id]);
+  recalc();
+}
+function recalc() {
+  let total=0, totalPrueba=0, totalNormal=0, cats=0;
+  CATS.forEach(cat => {
+    const v = parseFloat(document.getElementById('r-'+cat.id).value) || 0;
+    if(v > 0) cats++;
+    total += v;
+    if(pruebaFlags[cat.id]) totalPrueba += v; else totalNormal += v;
+  });
+  document.getElementById('total-kg').textContent = round(total);
+  document.getElementById('total-normal').textContent = round(totalNormal);
+  document.getElementById('total-prueba').textContent = round(totalPrueba);
+  document.getElementById('total-cats').textContent = cats + ' / 9';
+}
+function guardar() {
+  const fecha = document.getElementById('inp-fecha').value;
+  const turno = document.getElementById('inp-turno').value;
+  const grupo = document.getElementById('inp-grupo').value;
+  const linea = document.getElementById('inp-linea').value;
+  if(!fecha||!turno||!grupo||!linea){showToast('Completa todos los datos generales');return;}
+  const vals={}, pruebas={};
+  let total=0, totalPrueba=0;
+  CATS.forEach(cat => {
+    const v = parseFloat(document.getElementById('r-'+cat.id).value)||0;
+    vals[cat.id]=v; pruebas[cat.id]=pruebaFlags[cat.id];
+    total+=v; if(pruebaFlags[cat.id]) totalPrueba+=v;
+  });
+  registros.unshift({fecha,turno,grupo,linea,vals,pruebas,total,totalPrueba});
+  showToast(`Registro guardado · ${linea} · ${turno}`);
+  limpiar();
+}
+function limpiar() {
+  CATS.forEach(cat => {
+    document.getElementById('r-'+cat.id).value = 0;
+    if(pruebaFlags[cat.id]) togglePrueba(cat.id);
+  });
+  recalc();
+}
+function switchTab(tab, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='dashboard') aplicarFiltros();
+  if(tab==='historial') renderHist();
+}
+function setPeriod(p) {
+  currentPeriod = p;
+  document.querySelectorAll('.compare-toggle button').forEach(b => b.classList.toggle('active', b.dataset.period === p));
+  document.getElementById('periodo-label').textContent = p;
+  document.getElementById('k-redper').textContent = p;
+  aplicarFiltros();
+}
+function setHeatmapView(v) {
+  heatmapView = v;
+  document.getElementById('hm-total').classList.toggle('active', v==='total');
+  document.getElementById('hm-food').classList.toggle('active', v==='food');
+  renderHeatmap();
+}
+function resetFilters() {
+  const hoy = new Date();
+  const hace30 = new Date(hoy); hace30.setDate(hace30.getDate()-30);
+  document.getElementById('f-desde').value = toISO(hace30);
+  document.getElementById('f-hasta').value = toISO(hoy);
+  document.getElementById('f-week').value = '';
+  document.getElementById('f-linea').value = '';
+  document.getElementById('f-turno').value = '';
+  document.getElementById('f-grupo').value = '';
+  document.getElementById('f-tipo').value = '';
+  aplicarFiltros();
+}
+
+// CHIPS - active filters visualization
+function renderChips() {
+  const wrap = document.getElementById('chips-row');
+  const filters = [];
+  const hoy = new Date();
+  const hace30 = new Date(hoy); hace30.setDate(hace30.getDate()-30);
+  const defaultDesde = toISO(hace30);
+  const defaultHasta = toISO(hoy);
+  const desde = document.getElementById('f-desde').value;
+  const hasta = document.getElementById('f-hasta').value;
+  const week = document.getElementById('f-week').value;
+  const linea = document.getElementById('f-linea').value;
+  const turno = document.getElementById('f-turno').value;
+  const grupo = document.getElementById('f-grupo').value;
+  const tipo = document.getElementById('f-tipo').value;
+
+  if(week) filters.push({key:'Semana', val:`Week ${week}`, clear:()=>{document.getElementById('f-week').value='';resetDates();aplicarFiltros();}});
+  else if(desde !== defaultDesde || hasta !== defaultHasta) {
+    filters.push({key:'Período', val:`${formatShort(desde)} → ${formatShort(hasta)}`, clear:()=>{resetDates();aplicarFiltros();}});
+  }
+  if(linea) filters.push({key:'Línea', val:linea, clear:()=>{document.getElementById('f-linea').value='';aplicarFiltros();}});
+  if(turno) filters.push({key:'Turno', val:turno, clear:()=>{document.getElementById('f-turno').value='';aplicarFiltros();}});
+  if(grupo) filters.push({key:'Grupo', val:grupo, clear:()=>{document.getElementById('f-grupo').value='';aplicarFiltros();}});
+  if(tipo) {
+    const cat = CATS.find(c=>c.id===tipo);
+    filters.push({key:'Residuo', val:cat?cat.label:tipo, clear:()=>{document.getElementById('f-tipo').value='';aplicarFiltros();}});
+  }
+
+  // Update advanced count badge
+  const advCount = (turno?1:0) + (grupo?1:0) + (tipo?1:0) + ((desde !== defaultDesde || hasta !== defaultHasta)?1:0);
+  const cntEl = document.getElementById('adv-count');
+  if(advCount > 0) {
+    cntEl.style.display = 'inline-flex';
+    cntEl.textContent = advCount;
+  } else {
+    cntEl.style.display = 'none';
+  }
+
+  if(filters.length === 0) {
+    wrap.classList.remove('active');
+    wrap.innerHTML = '';
+    return;
+  }
+  wrap.classList.add('active');
+  wrap.innerHTML = `<span class="chips-label">Filtros activos:</span>` +
+    filters.map((f,i) => `<span class="chip"><span class="key">${f.key}:</span> ${f.val} <span class="x" data-i="${i}">×</span></span>`).join('') +
+    `<button class="chips-clear" onclick="resetFilters()">Limpiar todos</button>`;
+  wrap.querySelectorAll('.chip .x').forEach(x => {
+    x.onclick = () => filters[parseInt(x.dataset.i)].clear();
+  });
+}
+function resetDates() {
+  const hoy = new Date();
+  const hace30 = new Date(hoy); hace30.setDate(hace30.getDate()-30);
+  document.getElementById('f-desde').value = toISO(hace30);
+  document.getElementById('f-hasta').value = toISO(hoy);
+}
+function formatShort(iso) {
+  const d = new Date(iso+'T12:00:00');
+  return d.toLocaleDateString('es-MX',{day:'2-digit',month:'short'});
+}
+
+// PERIOD COMPARISON
+function getPeriodRanges() {
+  const hoy = new Date();
+  let curStart, curEnd, prevStart, prevEnd, label;
+  if(currentPeriod === 'WoW') {
+    const dow = hoy.getDay() === 0 ? 6 : hoy.getDay() - 1;
+    curEnd = new Date(hoy);
+    curStart = new Date(hoy); curStart.setDate(curStart.getDate() - dow);
+    prevEnd = new Date(curStart); prevEnd.setDate(prevEnd.getDate() - 1);
+    prevStart = new Date(prevEnd); prevStart.setDate(prevStart.getDate() - 6);
+    label = 'sem. ant.';
+  } else if(currentPeriod === 'MoM') {
+    curStart = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    curEnd = new Date(hoy);
+    prevStart = new Date(hoy.getFullYear(), hoy.getMonth()-1, 1);
+    prevEnd = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
+    label = 'mes ant.';
+  } else {
+    curStart = new Date(hoy.getFullYear(), 0, 1);
+    curEnd = new Date(hoy);
+    prevStart = new Date(hoy.getFullYear()-1, 0, 1);
+    prevEnd = new Date(hoy.getFullYear()-1, hoy.getMonth(), hoy.getDate());
+    label = 'YTD ant.';
+  }
+  return { cur:[toISO(curStart),toISO(curEnd)], prev:[toISO(prevStart),toISO(prevEnd)], label };
+}
+
+function getFiltered(rangeOverride=null) {
+  const linea = document.getElementById('f-linea').value;
+  const turno = document.getElementById('f-turno').value;
+  const grupo = document.getElementById('f-grupo').value;
+  const tipo  = document.getElementById('f-tipo').value;
+  const desde = rangeOverride ? rangeOverride[0] : document.getElementById('f-desde').value;
+  const hasta = rangeOverride ? rangeOverride[1] : document.getElementById('f-hasta').value;
+  let f = registros.filter(r => {
+    if(desde && r.fecha < desde) return false;
+    if(hasta && r.fecha > hasta) return false;
+    if(linea && r.linea !== linea) return false;
+    if(turno && r.turno !== turno) return false;
+    if(grupo && r.grupo !== grupo) return false;
+    return true;
+  });
+  return {regs:f, tipoFiltro:tipo, desde, hasta};
+}
+
+function aplicarFiltros() {
+  renderChips();
+  const ranges = getPeriodRanges();
+  const ytdStart = new Date(new Date().getFullYear(),0,1);
+  const ytdRange = [toISO(ytdStart), toISO(new Date())];
+  const ytdPrevRange = [toISO(new Date(new Date().getFullYear()-1,0,1)), toISO(new Date(new Date().getFullYear()-1,new Date().getMonth(),new Date().getDate()))];
+  const ytd = getFiltered(ytdRange).regs;
+  const ytdPrev = getFiltered(ytdPrevRange).regs;
+  const cur = getFiltered(ranges.cur).regs;
+  const prev = getFiltered(ranges.prev).regs;
+  const filtered = getFiltered();
+  renderKPIs(ytd, ytdPrev, cur, prev, ranges.label);
+  renderLineas(filtered.regs, prev);
+  renderTipos(filtered.regs);
+  renderTendencia(filtered.regs, filtered.tipoFiltro, filtered.desde, filtered.hasta);
+  renderRanking(filtered.regs, filtered.tipoFiltro);
+  renderTablaTipos(filtered.regs, prev);
+  renderHeatmap();
+}
+
+function renderKPIs(ytd, ytdPrev, cur, prev, periodLabel) {
+  const foodYtd = ytd.reduce((a,r)=>a+FOOD_IDS.reduce((x,k)=>x+(r.vals[k]||0),0),0);
+  const foodYtdPrev = ytdPrev.reduce((a,r)=>a+FOOD_IDS.reduce((x,k)=>x+(r.vals[k]||0),0),0);
+  const foodChange = foodYtdPrev > 0 ? ((foodYtd-foodYtdPrev)/foodYtdPrev*100) : 0;
+  document.getElementById('k-foodytd').textContent = fmt(foodYtd);
+  document.getElementById('k-foodprev').textContent = fmt(foodYtdPrev);
+  updateHeroTrend('k-foodytd-tr-wrap','k-foodytd-tr',foodChange);
+
+  const totalYtd = ytd.reduce((a,r)=>a+r.total,0);
+  const totalYtdPrev = ytdPrev.reduce((a,r)=>a+r.total,0);
+  const totalChange = totalYtdPrev > 0 ? ((totalYtd-totalYtdPrev)/totalYtdPrev*100) : 0;
+  document.getElementById('k-totalytd').textContent = fmt(totalYtd);
+  updateHeroTrend('k-totalytd-tr-wrap','k-totalytd-tr',totalChange);
+  document.getElementById('k-foodpct').textContent = totalYtd>0 ? round(foodYtd/totalYtd*100) : 0;
+
+  const pruebaYtd = ytd.reduce((a,r)=>a+r.totalPrueba,0);
+  const normalYtd = totalYtd - pruebaYtd;
+  document.getElementById('k-pruebapct').textContent = totalYtd>0 ? round(pruebaYtd/totalYtd*100) : 0;
+  document.getElementById('k-pruebakg').textContent = fmt(pruebaYtd);
+  document.getElementById('k-pruebanormal').textContent = fmt(normalYtd);
+
+  const lineasChange = LINEAS.map(l => {
+    const c = cur.filter(r=>r.linea===l).reduce((a,r)=>a+r.total,0);
+    const p = prev.filter(r=>r.linea===l).reduce((a,r)=>a+r.total,0);
+    const ch = p > 0 ? ((c-p)/p*100) : 0;
+    return {linea:l, cur:c, prev:p, change:ch};
+  }).filter(d => d.cur > 0 && d.prev > 0).sort((a,b)=>a.change-b.change);
+  if(lineasChange.length > 0 && lineasChange[0].change < 0) {
+    const best = lineasChange[0];
+    document.getElementById('k-bestline').textContent = best.linea;
+    document.getElementById('k-bestpct').textContent = round(best.change)+'%';
+    document.getElementById('k-bestcontext').textContent = `${fmt(best.cur)} vs ${fmt(best.prev)} kg`;
+  } else {
+    document.getElementById('k-bestline').textContent = '—';
+    document.getElementById('k-bestpct').textContent = '0%';
+    document.getElementById('k-bestcontext').textContent = 'Sin reducciones';
+  }
+}
+function updateHeroTrend(wrapId, txtId, change) {
+  const wrap = document.getElementById(wrapId);
+  const isDown = change < 0;
+  wrap.className = 'hero-trend ' + (isDown ? 'down' : 'up');
+  wrap.innerHTML = `<svg viewBox="0 0 24 24"><path d="${isDown?'M19 12l-7 7-7-7M12 19V5':'M5 12l7-7 7 7M12 5v14'}"/></svg> <span id="${txtId}">${(change>=0?'+':'')+round(change)}%</span>`;
+}
+
+function renderLineas(cur, prev) {
+  const data = LINEAS.map(l => {
+    const lc = cur.filter(r=>r.linea===l);
+    const lp = prev.filter(r=>r.linea===l);
+    const normal = round(lc.reduce((a,r)=>a+(r.total-r.totalPrueba),0));
+    const prueba = round(lc.reduce((a,r)=>a+r.totalPrueba,0));
+    const total = normal + prueba;
+    const totalPrev = lp.reduce((a,r)=>a+r.total,0);
+    const change = totalPrev>0 ? ((total-totalPrev)/totalPrev*100) : null;
+    return {linea:l, normal, prueba, total, change};
+  });
+
+  if(charts.lineas) charts.lineas.destroy();
+  Chart.register(ChartDataLabels);
+
+  charts.lineas = new Chart(document.getElementById('ch-lineas'), {
+    type: 'bar',
+    data: {
+      labels: LINEAS.map(l=>l.replace('Línea ','L')),
+      datasets: [
+        {
+          label: 'Normal',
+          data: data.map(d=>d.normal),
+          backgroundColor: '#1e7a42',
+          borderRadius: {topLeft:0, topRight:0, bottomLeft:4, bottomRight:4},
+          stack: 's',
+          datalabels: { display: false }
+        },
+        {
+          label: 'Prueba',
+          data: data.map(d=>d.prueba),
+          backgroundColor: '#e89a1e',
+          borderRadius: {topLeft:4, topRight:4, bottomLeft:0, bottomRight:0},
+          stack: 's',
+          datalabels: {
+            display: (ctx) => data[ctx.dataIndex].total > 0,
+            anchor: 'end',
+            align: 'top',
+            offset: 8,
+            font: { weight: 700, size: 11, family: "'Plus Jakarta Sans'", lineHeight: 1.3 },
+            formatter: (val, ctx) => {
+              const i = ctx.dataIndex;
+              const total = data[i].total;
+              const change = data[i].change;
+              if(change === null) return fmt(total);
+              const arrow = change > 1 ? '▲' : change < -1 ? '▼' : '–';
+              return [fmt(total), `${arrow} ${(change>=0?'+':'')}${round(change)}%`];
+            },
+            color: ['#1a1a1a','#7a7a7a'],
+            textAlign: 'center'
+          }
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: { padding: { top: 36 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#0d3320', padding: 12, cornerRadius: 8,
+          titleFont: { size: 12, weight: '700' }, bodyFont: { size: 11 },
+          callbacks: {
+            footer: (items) => {
+              const i = items[0].dataIndex;
+              const d = data[i];
+              if(d.change === null) return '';
+              return `${d.change>=0?'+':''}${round(d.change)}% vs período ant.`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12, family: "'Plus Jakarta Sans'", weight: '700' }, color: '#1a1a1a' } },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          grid: { color: '#e8e0d3' },
+          ticks: { font: { size: 10, family: "'JetBrains Mono'" }, color: '#7a7a7a', callback: v => v + ' kg' },
+          title: { display: true, text: 'Kg de residuos', font: { size: 10, weight: 600, family: "'Plus Jakarta Sans'" }, color: '#7a7a7a' }
+        }
+      }
+    }
+  });
+}
+
+function renderTipos(regs) {
+  const data = CATS.map(cat => round(regs.reduce((a,r)=>a+(r.vals[cat.id]||0),0)));
+  const total = data.reduce((a,b)=>a+b,0);
+  const colors = CATS.map(c=>c.color);
+  if(charts.tipos) charts.tipos.destroy();
+  charts.tipos = new Chart(document.getElementById('ch-tipos'), {
+    type:'doughnut',
+    data:{labels:CATS.map(c=>c.label), datasets:[{data, backgroundColor:colors, borderWidth:1.5, borderColor:'#fff', datalabels:{display:false}}]},
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'58%',
+      plugins:{
+        legend:{position:'right',labels:{font:{size:10,family:"'Plus Jakarta Sans'",weight:'500'},boxWidth:8,padding:5,
+          generateLabels:(chart)=>{
+            const ds = chart.data.datasets[0];
+            return chart.data.labels.map((label,i)=>{
+              const v = ds.data[i];
+              const pct = total>0 ? round(v/total*100) : 0;
+              return {text:`${label}  ${pct}%`,fillStyle:ds.backgroundColor[i],strokeStyle:ds.backgroundColor[i],lineWidth:0,index:i};
+            });
+          }
+        }},
+        tooltip:{backgroundColor:'#0d3320',padding:10,cornerRadius:6,callbacks:{label:c=>` ${c.label}: ${c.parsed} kg (${total>0?round(c.parsed/total*100):0}%)`}}
+      }
+    }
+  });
+}
+
+function renderTendencia(regs, tipoFilter, desde, hasta) {
+  const days = [];
+  const start = new Date(desde+'T12:00:00'), end = new Date(hasta+'T12:00:00');
+  for(let d=new Date(start); d<=end; d.setDate(d.getDate()+1)) days.push(toISO(d));
+  const normal = days.map(d => {
+    const dr = regs.filter(r=>r.fecha===d);
+    const t = tipoFilter ? dr.reduce((a,r)=>a+(r.pruebas[tipoFilter]?0:(r.vals[tipoFilter]||0)),0) : dr.reduce((a,r)=>a+(r.total-r.totalPrueba),0);
+    return round(t);
+  });
+  const prueba = days.map(d => {
+    const dr = regs.filter(r=>r.fecha===d);
+    const t = tipoFilter ? dr.reduce((a,r)=>a+(r.pruebas[tipoFilter]?(r.vals[tipoFilter]||0):0),0) : dr.reduce((a,r)=>a+r.totalPrueba,0);
+    return round(t);
+  });
+  const labels = days.map(d => {
+    const dt = new Date(d+'T12:00:00');
+    return dt.toLocaleDateString('es-MX',{day:'2-digit',month:'short'});
+  });
+  if(charts.tendencia) charts.tendencia.destroy();
+  charts.tendencia = new Chart(document.getElementById('ch-tendencia'), {
+    type:'line',
+    data:{labels, datasets:[
+      {label:'Normal', data:normal, borderColor:'#1e7a42', backgroundColor:'rgba(45,158,95,0.15)', tension:.35, fill:true, borderWidth:2, pointRadius:2, pointHoverRadius:5, pointBackgroundColor:'#1e7a42', datalabels:{display:false}},
+      {label:'Prueba', data:prueba, borderColor:'#c47a00', backgroundColor:'rgba(232,154,30,0.12)', tension:.35, fill:true, borderWidth:2, pointRadius:2, pointHoverRadius:5, pointBackgroundColor:'#c47a00', datalabels:{display:false}},
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#0d3320',padding:10,cornerRadius:6,titleFont:{size:12,weight:'700'},bodyFont:{size:11}}},
+      scales:{
+        x:{grid:{display:false},ticks:{font:{size:10,family:"'Plus Jakarta Sans'"},color:'#7a7a7a',maxRotation:0,autoSkip:true,maxTicksLimit:8}},
+        y:{beginAtZero:true,grid:{color:'#e8e0d3'},ticks:{font:{size:10,family:"'JetBrains Mono'"},color:'#7a7a7a',callback:v=>v+' kg'}}
+      },
+      interaction:{mode:'index',intersect:false}
+    }
+  });
+}
+
+function renderRanking(regs, tipoFilter) {
+  const list = document.getElementById('rank-list');
+  const data = LINEAS.map(l => {
+    const lr = regs.filter(r=>r.linea===l);
+    const v = tipoFilter ? lr.reduce((a,r)=>a+(r.vals[tipoFilter]||0),0) : lr.reduce((a,r)=>a+r.total,0);
+    return {linea:l, value:v};
+  }).sort((a,b)=>b.value-a.value);
+  if(data[0].value === 0){
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+      <span class="empty-msg">Sin datos en el período</span>
+      <button class="empty-btn" onclick="resetFilters()">Limpiar filtros</button>
+    </div>`;
+    return;
+  }
+  const max = data[0].value || 1;
+  list.innerHTML = data.map((d,i)=>{
+    const isTop = i < 3;
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    return `
+      <div class="rank-item ${isTop?'top':''}">
+        <div class="rank-rank ${rankClass}">${i+1}</div>
+        <div class="rank-info">
+          <span class="rank-name">${d.linea}</span>
+          <div class="rank-bar"><div class="rank-bar-fill" style="width:${d.value/max*100}%"></div></div>
+        </div>
+        <div class="rank-value">${fmt(d.value)}<span class="unit">kg</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTablaTipos(cur, prev) {
+  const tbody = document.getElementById('tabla-tipos');
+  const data = CATS.map(c => {
+    const kgC = round(cur.reduce((a,r)=>a+(r.vals[c.id]||0),0));
+    const kgP = round(prev.reduce((a,r)=>a+(r.vals[c.id]||0),0));
+    const ch = kgP>0 ? ((kgC-kgP)/kgP*100) : 0;
+    return {cat:c, kg:kgC, kgPrev:kgP, change:ch, hasPrev: kgP>0};
+  }).sort((a,b)=>b.kg-a.kg);
+  const total = data.reduce((a,d)=>a+d.kg,0);
+  if(total===0){
+    tbody.innerHTML = `<tr><td colspan="3">
+      <div class="empty">
+        <div class="empty-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+        <span class="empty-msg">Sin datos</span>
+        <button class="empty-btn" onclick="resetFilters()">Limpiar filtros</button>
+      </div>
+    </td></tr>`;
+    return;
+  }
+  // Max absolute change for scaling minibars
+  const maxAbsChange = Math.max(...data.filter(d=>d.hasPrev).map(d=>Math.abs(d.change)), 1);
+  tbody.innerHTML = data.map(d=>{
+    const pct = total>0?round(d.kg/total*100):0;
+    const shortLabel = d.cat.label.replace('Residuo de ','').replace('Materia Prima','M. Prima').replace('Producto Terminado','P. Terminado').replace('Cartón y Papel','Cartón').replace('Pouches / Slugs','Pouches');
+    let trendCell;
+    if(!d.hasPrev) {
+      trendCell = `<div class="minibar-wrap"><span class="minibar-pct none">—</span></div>`;
+    } else {
+      const trendClass = d.change > 1 ? 'up' : d.change < -1 ? 'down' : 'flat';
+      const arrow = d.change > 1 ? '↑' : d.change < -1 ? '↓' : '–';
+      const fillWidth = Math.min(Math.abs(d.change)/maxAbsChange*100, 100);
+      trendCell = `<div class="minibar-wrap">
+        <div class="minibar"><div class="minibar-fill ${trendClass}" style="width:${fillWidth}%"></div></div>
+        <span class="minibar-pct ${trendClass}">${arrow}${round(Math.abs(d.change))}%</span>
+      </div>`;
+    }
+    return `<tr>
+      <td><span class="cat-dot" style="background:${d.cat.color}"></span>${shortLabel}</td>
+      <td class="num">${fmt(d.kg)}</td>
+      <td class="num">${pct}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderHeatmap() {
+  const wrap = document.getElementById('heatmap-wrap');
+  const hoy = new Date();
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(hoy); d.setDate(d.getDate()-i);
+    days.push({fecha:toISO(d), label:d.toLocaleDateString('es-MX',{weekday:'short',day:'2-digit'})});
+  }
+  const turno = document.getElementById('f-turno').value;
+  const grupo = document.getElementById('f-grupo').value;
+  const linea = document.getElementById('f-linea').value;
+  const filtered = registros.filter(r => (!turno||r.turno===turno) && (!grupo||r.grupo===grupo) && (!linea||r.linea===linea));
+
+  let max = 0;
+  const matrix = days.map(d => LINEAS.map(l => {
+    const lr = filtered.filter(r=>r.fecha===d.fecha && r.linea===l);
+    let v;
+    if(heatmapView === 'food') v = lr.reduce((a,r) => a + FOOD_IDS.reduce((x,k)=>x+(r.vals[k]||0),0), 0);
+    else v = lr.reduce((a,r)=>a+r.total,0);
+    if(v>max) max=v;
+    return v;
+  }));
+
+  const intensity = (v) => {
+    if(v===0) return {bg:'#f5ede0', color:'transparent'};
+    const t = v/max;
+    if(t < 0.25) return {bg:'#d4f0e0', color:'#1a5c34'};
+    if(t < 0.5) return {bg:'#a0dba0', color:'#0d3320'};
+    if(t < 0.75) return {bg:'#48c275', color:'white'};
+    return {bg:'#1e7a42', color:'white'};
+  };
+
+  let html = '<div class="heatmap-grid"><div class="hm-corner"></div>';
+  LINEAS.forEach(l => html += `<div class="hm-col-label">${l.replace('Línea ','L')}</div>`);
+  days.forEach((d,i) => {
+    html += `<div class="hm-row-label">${d.label}</div>`;
+    matrix[i].forEach((v,li) => {
+      const {bg,color} = intensity(v);
+      const linea = LINEAS[li];
+      html += `<div class="hm-cell ${v===0?'empty':''}" style="background:${bg};color:${color}" title="${d.label} · ${linea} · ${round(v)} kg" data-fecha="${d.fecha}" data-linea="${linea}" data-val="${v}">${v>0?round(v):''}</div>`;
+    });
+  });
+  html += '</div>';
+  html += `<div class="hm-legend">
+    <span class="hm-tip">💡 Click en una celda para drill-down</span>
+    <span style="margin-left:auto">Vista: <strong style="color:var(--ink-1)">${heatmapView==='food'?'Food Waste':'Total Waste'}</strong></span>
+    <span>Menos</span>
+    <div class="hm-scale"><span style="background:#f5ede0"></span><span style="background:#d4f0e0"></span><span style="background:#a0dba0"></span><span style="background:#48c275"></span><span style="background:#1e7a42"></span></div>
+    <span>Más</span>
+  </div>`;
+  wrap.innerHTML = html;
+
+  // Add click handlers for drill-down
+  wrap.querySelectorAll('.hm-cell:not(.empty)').forEach(cell => {
+    cell.addEventListener('click', () => {
+      const fecha = cell.dataset.fecha;
+      const linea = cell.dataset.linea;
+      // Filter dashboard to this line and this day
+      document.getElementById('f-linea').value = linea;
+      document.getElementById('f-desde').value = fecha;
+      document.getElementById('f-hasta').value = fecha;
+      document.getElementById('f-week').value = '';
+      aplicarFiltros();
+      showToast(`Filtrado a ${linea} · ${formatShort(fecha)}`);
+      // Scroll up
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function renderHist() {
+  const linea = document.getElementById('h-linea').value;
+  const turno = document.getElementById('h-turno').value;
+  const grupo = document.getElementById('h-grupo').value;
+  const f = registros.filter(r => (!linea||r.linea===linea) && (!turno||r.turno===turno) && (!grupo||r.grupo===grupo));
+  const tbody = document.getElementById('hist-body');
+  if(!f.length){tbody.innerHTML='<tr><td colspan="6" class="empty">Sin registros</td></tr>';return;}
+  tbody.innerHTML = f.slice(0,80).map(r => `
+    <tr>
+      <td>${r.fecha}</td>
+      <td><span class="badge badge-linea">${r.linea.replace('Línea ','L')}</span></td>
+      <td>${r.turno}</td>
+      <td><span class="badge badge-linea">${r.grupo}</span></td>
+      <td style="font-weight:700">${fmt(r.total)} kg ${r.totalPrueba>0?`<span style="color:#c47a00;font-size:11px;font-weight:600">(${fmt(r.totalPrueba)} prueba)</span>`:''}</td>
+      <td>${r.totalPrueba>0?'<span class="badge badge-prueba">Con prueba</span>':'<span class="badge badge-normal">Normal</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+function round(n){return Math.round(n*10)/10}
+function fmt(n){return round(n).toLocaleString('es-MX')}
+function showToast(msg){
+  document.getElementById('toast-msg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════════════
+// GOOGLE SHEETS CONFIG — pega aquí tu URL del Apps Script
+// ═══════════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyELLcDSazmAQHS_e4Ty8IhWcOdvZpOoWMt1NwHh1Zej3FIsLjBBF_cNV_5YozjOJb9/exec';
+
+// Estado de conexión
+let sheetConectado = false;
+
+// Indicador de estado en el header
+function setStatusBadge(estado) {
+  let badge = document.getElementById('status-badge');
+  if(!badge) {
+    badge = document.createElement('div');
+    badge.id = 'status-badge';
+    badge.style.cssText = 'font-size:11px;font-weight:600;padding:5px 12px;border-radius:16px;display:inline-flex;align-items:center;gap:6px;';
+    document.querySelector('.header-actions').prepend(badge);
+  }
+  const estados = {
+    cargando: { bg:'rgba(255,255,255,0.12)', color:'rgba(255,255,255,0.8)', dot:'#a0c4ff', txt:'Cargando...' },
+    conectado: { bg:'rgba(160,232,192,0.2)',  color:'#a0e8c0', dot:'#48c275', txt:'Conectado' },
+    error:     { bg:'rgba(255,180,180,0.2)',  color:'#ffb4b4', dot:'#d94545', txt:'Sin conexión' },
+  };
+  const e = estados[estado] || estados.error;
+  badge.style.background = e.bg;
+  badge.style.color = e.color;
+  badge.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:${e.dot};display:inline-block"></span>${e.txt}`;
+}
+
+// ── CARGAR datos desde Google Sheets ───────────────────────
+async function cargarDesdeSheets() {
+  if(APPS_SCRIPT_URL === 'PEGA_AQUI_TU_URL') {
+    setStatusBadge('error');
+    showToast('Configura la URL del Apps Script primero');
+    return;
+  }
+  setStatusBadge('cargando');
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + '?action=leer');
+    const json = await res.json();
+    if(json.error) throw new Error(json.error);
+    registros = json.datos.map(r => {
+      const vals = {}, pruebas = {};
+      let total = 0, totalPrueba = 0;
+      CATS.forEach(cat => {
+        const v   = parseFloat(r[cat.id]) || 0;
+        const esPrueba = r['prueba_'+cat.id] === 'true' || r['prueba_'+cat.id] === true;
+        vals[cat.id]   = v;
+        pruebas[cat.id] = esPrueba;
+        total += v;
+        if(esPrueba) totalPrueba += v;
+      });
+      return { fecha:r.fecha, turno:r.turno, grupo:r.grupo, linea:r.linea, vals, pruebas, total, totalPrueba };
+    });
+    registros.sort((a,b) => b.fecha.localeCompare(a.fecha));
+    sheetConectado = true;
+    setStatusBadge('conectado');
+    aplicarFiltros();
+    showToast(`${registros.length} registros cargados`);
+  } catch(e) {
+    setStatusBadge('error');
+    showToast('Error al cargar: ' + e.message);
+    console.error(e);
+  }
+}
+
+// ── GUARDAR un registro en Google Sheets ───────────────────
+async function guardarEnSheets(registro) {
+  if(!sheetConectado || APPS_SCRIPT_URL === 'PEGA_AQUI_TU_URL') return;
+  try {
+    const flat = { fecha:registro.fecha, turno:registro.turno, grupo:registro.grupo, linea:registro.linea };
+    CATS.forEach(cat => {
+      flat[cat.id] = registro.vals[cat.id];
+      flat['prueba_'+cat.id] = registro.pruebas[cat.id];
+    });
+    await fetch(APPS_SCRIPT_URL + '?action=guardar', {
+      method:'POST',
+      body: JSON.stringify(flat)
+    });
+  } catch(e) {
+    showToast('Error al guardar en Sheets: ' + e.message);
+    console.error(e);
+  }
+}
+
+// Override guardar para incluir Sheets
+const _guardarOriginal = guardar;
+function guardar() {
+  const fecha = document.getElementById('inp-fecha').value;
+  const turno = document.getElementById('inp-turno').value;
+  const grupo = document.getElementById('inp-grupo').value;
+  const linea = document.getElementById('inp-linea').value;
+  if(!fecha||!turno||!grupo||!linea){showToast('Completa todos los datos generales');return;}
+  const vals={}, pruebas={};
+  let total=0, totalPrueba=0;
+  CATS.forEach(cat => {
+    const v = parseFloat(document.getElementById('r-'+cat.id).value)||0;
+    vals[cat.id]=v; pruebas[cat.id]=pruebaFlags[cat.id];
+    total+=v; if(pruebaFlags[cat.id]) totalPrueba+=v;
+  });
+  const registro = {fecha,turno,grupo,linea,vals,pruebas,total,totalPrueba};
+  registros.unshift(registro);
+  guardarEnSheets(registro);
+  showToast(`Guardado · ${linea} · ${turno}`);
+  limpiar();
+  aplicarFiltros();
+}
+
+init();
+cargarDesdeSheets();
+</script>
+</body>
+</html>
