@@ -667,7 +667,7 @@ function init() {
   });
 
   recalc();
-  aplicarFiltros();
+  // Don't render dashboard yet — wait for cargarDesdeSheets to finish
 }
 
 function toggleAdvanced() {
@@ -1296,7 +1296,7 @@ async function cargarDesdeSheets() {
       const vals = {}, pruebas = {};
       let total = 0, totalPrueba = 0;
       CATS.forEach(cat => {
-        const v   = parseFloat(r[cat.id]) || 0;
+        const v = parseFloat(r[cat.id]) || 0;
         const esPrueba = r['prueba_'+cat.id] === 'true' || r['prueba_'+cat.id] === true;
         vals[cat.id]   = v;
         pruebas[cat.id] = esPrueba;
@@ -1308,7 +1308,9 @@ async function cargarDesdeSheets() {
     registros.sort((a,b) => b.fecha.localeCompare(a.fecha));
     sheetConectado = true;
     setStatusBadge('conectado');
+    // Re-render everything after data loads
     aplicarFiltros();
+    if(document.getElementById('view-historial').classList.contains('active')) renderHist();
     showToast(`${registros.length} registros cargados`);
   } catch(e) {
     setStatusBadge('error');
