@@ -1295,6 +1295,19 @@ async function cargarDesdeSheets() {
     registros = json.datos.map(r => {
       const vals = {}, pruebas = {};
       let total = 0, totalPrueba = 0;
+      // Normalize fecha - handle both "2026-05-02" and "Sat May 02 2026..." formats
+      let fechaStr = r.fecha;
+      if(fechaStr && !/^\d{4}-\d{2}-\d{2}/.test(fechaStr)) {
+        const d = new Date(fechaStr);
+        if(!isNaN(d.getTime())) {
+          const y = d.getFullYear();
+          const m = String(d.getMonth()+1).padStart(2,'0');
+          const day = String(d.getDate()).padStart(2,'0');
+          fechaStr = `${y}-${m}-${day}`;
+        }
+      } else if(fechaStr) {
+        fechaStr = fechaStr.substring(0,10); // ensure YYYY-MM-DD only
+      }
       CATS.forEach(cat => {
         const v = parseFloat(r[cat.id]) || 0;
         const esPrueba = r['prueba_'+cat.id] === 'true' || r['prueba_'+cat.id] === true;
@@ -1303,7 +1316,7 @@ async function cargarDesdeSheets() {
         total += v;
         if(esPrueba) totalPrueba += v;
       });
-      return { fecha:r.fecha, turno:r.turno, grupo:r.grupo, linea:r.linea, vals, pruebas, total, totalPrueba };
+      return { fecha:fechaStr, turno:r.turno, grupo:r.grupo, linea:r.linea, vals, pruebas, total, totalPrueba };
     });
     registros.sort((a,b) => b.fecha.localeCompare(a.fecha));
     sheetConectado = true;
